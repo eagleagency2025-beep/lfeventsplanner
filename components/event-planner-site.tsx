@@ -83,6 +83,25 @@ const copy = {
 const heroVideo = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/SnapInsta.to_AQM1y2b-DLaxyziEo0stOXFRJ11XK3s88NSplK4cOP3Vhd9D8zj7hA3ej6UW5N3FPoO1WyakHTe4wsnmdvTxm6PA7FHrKmsBarJYp68-LzhCcbV24wzjXsKOMTzmJ2I5Dw6MEr.mp4'
 const WHATSAPP_NUMBER = '19786419365'
 const whatsappUrl = (locale: Locale) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(({ en: 'Hi! I would love to get a quote for my event.', pt: 'Olá! Gostaria de pedir um orçamento para o meu evento.', es: '¡Hola! Me gustaría pedir un presupuesto para mi evento.' })[locale])}`
+const serviceQuoteMessages: Record<Locale, readonly string[]> = {
+  en: [
+    'Hi! I would love to get a quote for full wedding planning.',
+    'Hi! I would love to get a quote for event coordination.',
+    'Hi! I would love to get a quote for a celebration or special gathering.',
+  ],
+  pt: [
+    'Olá! Gostaria de fazer um orçamento para assessoria completa de casamento.',
+    'Olá! Gostaria de fazer um orçamento para coordenação do meu evento.',
+    'Olá! Gostaria de fazer um orçamento para uma celebração ou encontro especial.',
+  ],
+  es: [
+    '¡Hola! Me gustaría solicitar un presupuesto para la planificación integral de mi boda.',
+    '¡Hola! Me gustaría solicitar un presupuesto para la coordinación de mi evento.',
+    '¡Hola! Me gustaría solicitar un presupuesto para una celebración o encuentro especial.',
+  ],
+}
+const serviceWhatsappUrl = (locale: Locale, serviceIndex: number) =>
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(serviceQuoteMessages[locale][serviceIndex])}`
 
 function revealWords(text: string) {
   const words = text.split(/\s+/)
@@ -196,7 +215,7 @@ export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) 
         <div className="section-wrap">
           <div className="section-kicker" data-reveal><span>02</span><span>{t.servicesLabel}</span></div>
           <h2 className="section-heading font-serif" data-reveal>{revealWords(t.servicesTitle)}</h2>
-          <div className="service-list">{t.services.map(([title, description], index) => <article className="service-item" data-reveal key={title} style={{ transitionDelay: `${index * 90}ms` }}><span className="service-index">0{index + 1}</span><div><h3 className="font-serif">{title}</h3><p>{description}</p></div><a href={whatsappUrl(locale)} target="_blank" rel="noreferrer" className="service-arrow" aria-label={`${t.quote}: ${title}`}><ArrowRight size={19} /></a></article>)}</div>
+          <div className="service-list">{t.services.map(([title, description], index) => <article className="service-item" data-reveal key={title} style={{ transitionDelay: `${index * 90}ms` }}><span className="service-index">0{index + 1}</span><div><h3 className="font-serif">{title}</h3><p>{description}</p></div><a href={serviceWhatsappUrl(locale, index)} target="_blank" rel="noreferrer" className="service-arrow" aria-label={`${t.quote}: ${title}`}><ArrowRight size={19} /></a></article>)}</div>
         </div>
       </section>
 
