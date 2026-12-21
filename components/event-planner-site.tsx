@@ -153,7 +153,7 @@ export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) 
     <main>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="LF Event Planner, início">
-          <Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-bp6XzlJKmOiV3ATQoGDt0UiV56E2ZY.png" alt="LF Event Planner" width={150} height={150} priority unoptimized />
+          <Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-9f3Hi4qbH1DPFPPBc3wusKEXfgJGmZ.png" alt="LF Event Planner" width={150} height={150} priority unoptimized />
         </a>
         <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Navegação principal">
           {t.nav.map((item, index) => <a key={item} href={['#experience', '#services', '#portfolio', '#contact'][index]} onClick={() => setMenuOpen(false)}>{item}</a>)}
