@@ -160,9 +160,9 @@ button, select { font: inherit; }
   .hero h1 { font-size: clamp(62px, 15vw, 88px); margin: 27px 0 17px; }
   .hero-intro { max-width: 330px; font-size: 15px; margin-bottom: 21px; }
   .scroll-link { margin-top: 24px; }
-  .hero-image { position: relative; width: calc(100% + 46px); height: 290px; margin: 32px -23px 0; background-position: center; }
-  .image-note { top: 15px; right: 14px; font-size: 8px; }
-  .film-card { width: 142px; left: 17px; bottom: -24px; }
+  .hero-image { position: relative; width: calc(100% + 46px); height: 290px; margin: 32px -23px 0; background-position: center; border-radius: 4px; }
+  .image-note { top: 14px; right: 12px; padding: 9px 12px; border-radius: 999px; font-size: 8px; }
+  .film-card { width: 140px; left: 14px; bottom: 14px; transform: rotate(-2deg); }
   .hero-bottom { bottom: 17px; left: 23px; right: 23px; font-size: 7px; }
   .hero-bottom span:nth-child(2) { display: none; }
   .section-wrap { padding-left: 24px; padding-right: 24px; }
