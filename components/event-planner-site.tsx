@@ -2,10 +2,20 @@
 
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowRight, Check, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, Menu, MessageCircle, X } from 'lucide-react'
 
 type Locale = 'en' | 'pt' | 'es'
-type PortfolioItem = { slug: string; title: string; description: string; image: string; category: string }
+type PortfolioItem = {
+  slug: string
+  title: string
+  titlePt?: string
+  titleEs?: string
+  description: string
+  descriptionPt?: string
+  descriptionEs?: string
+  image: string
+  category: string
+}
 
 const copy = {
   en: {
@@ -74,6 +84,15 @@ const heroVideo = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/SnapI
 const WHATSAPP_NUMBER = '19786419365'
 const whatsappUrl = (locale: Locale) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(({ en: 'Hi! I would love to get a quote for my event.', pt: 'Olá! Gostaria de pedir um orçamento para o meu evento.', es: '¡Hola! Me gustaría pedir un presupuesto para mi evento.' })[locale])}`
 
+function revealWords(text: string) {
+  const words = text.split(/\s+/)
+  return words.map((word, index) => (
+    <span className="reveal-word" key={`${word}-${index}`} style={{ transitionDelay: `${index * 55}ms` }}>
+      {word}{index < words.length - 1 ? ' ' : ''}
+    </span>
+  ))
+}
+
 export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) {
   const [locale, setLocale] = useState<Locale>('en')
   const [filter, setFilter] = useState('all')
@@ -84,6 +103,43 @@ export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) 
     const browser = navigator.languages?.[0] ?? navigator.language
     const detected: Locale = browser.toLowerCase().startsWith('pt') ? 'pt' : browser.toLowerCase().startsWith('es') ? 'es' : 'en'
     setLocale(detected)
+    document.documentElement.lang = detected
+  }, [])
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => element.classList.add('is-visible'))
+      return
+    }
+
+    const observed = new WeakSet<HTMLElement>()
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+
+    const observeReveals = () => {
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
+        if (!element.classList.contains('is-visible') && !observed.has(element)) {
+          observed.add(element)
+          observer.observe(element)
+        }
+      })
+    }
+
+    observeReveals()
+    const gallery = document.querySelector('#portfolio')
+    const mutations = gallery ? new MutationObserver(observeReveals) : null
+    if (gallery && mutations) mutations.observe(gallery, { childList: true, subtree: true })
+
+    return () => {
+      mutations?.disconnect()
+      observer.disconnect()
+    }
   }, [])
 
   function changeLocale(next: Locale) {
@@ -103,12 +159,11 @@ export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) 
           {t.nav.map((item, index) => <a key={item} href={['#experience', '#services', '#portfolio', '#contact'][index]} onClick={() => setMenuOpen(false)}>{item}</a>)}
         </nav>
         <div className="header-actions">
-          <label className="language-picker">
-            <span className="sr-only">Choose language</span>
-            <select value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label="Choose language">
-              <option value="en">EN</option><option value="pt">PT</option><option value="es">ES</option>
-            </select>
-          </label>
+          <div className="language-picker" role="group" aria-label="Selecionar idioma">
+            {([['pt', 'PT'], ['es', 'ES'], ['en', 'EN']] as const).map(([code, label]) => (
+              <button key={code} type="button" aria-pressed={locale === code} className={locale === code ? 'language-option active' : 'language-option'} onClick={() => changeLocale(code)}>{label}</button>
+            ))}
+          </div>
           <a className="header-cta" href={whatsappUrl(locale)} target="_blank" rel="noreferrer">{t.quote}<ArrowRight size={15} /></a>
           <button className="menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
@@ -116,13 +171,13 @@ export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) 
 
       <section id="top" className="hero">
         <div className="hero-copy">
-          <p className="eyebrow"><span />{t.eyebrow}</p>
-          <h1 className="font-serif text-balance">{t.title}<br /><em>{t.titleAccent}</em></h1>
-          <p className="hero-intro">{t.intro}</p>
+          <p className="eyebrow" data-reveal><span />{t.eyebrow}</p>
+          <h1 className="font-serif text-balance" data-reveal aria-label={`${t.title} ${t.titleAccent}`}><span aria-hidden="true">{revealWords(t.title)}</span><br /><em aria-hidden="true">{revealWords(t.titleAccent)}</em></h1>
+          <p className="hero-intro" data-reveal>{t.intro}</p>
           <a className="button-primary" href={whatsappUrl(locale)} target="_blank" rel="noreferrer">{t.quote}<ArrowRight size={17} /></a>
           <a href="#experience" className="scroll-link"><span>{t.explore}</span><ArrowDown size={15} /></a>
         </div>
-        <div className="hero-image" role="img" aria-label="Casamento ao ar livre entre flores e luz natural">
+        <div className="hero-image" data-reveal role="img" aria-label="Casamento ao ar livre entre flores e luz natural">
           <div className="image-note"><span className="note-dot" /> Massachusetts · New England</div>
           <div className="film-card">
             <video src={heroVideo} autoPlay muted loop playsInline preload="metadata" aria-label={t.film} />
@@ -133,27 +188,31 @@ export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) 
       </section>
 
       <section id="experience" className="experience section-wrap">
-        <div className="section-kicker"><span>01</span><span>{t.overline}</span></div>
-        <div className="experience-content"><h2 className="font-serif text-balance">{t.sectionTitle.split('\n').map((line) => <span key={line}>{line}<br /></span>)}</h2><div className="experience-aside"><span className="gold-rule" /><p>{t.sectionBody}</p><a href="#services" className="text-link">{t.explore}<ArrowRight size={15} /></a></div></div>
+        <div className="section-kicker" data-reveal><span>01</span><span>{t.overline}</span></div>
+        <div className="experience-content"><h2 className="font-serif text-balance" data-reveal aria-label={t.sectionTitle.replace('\n', ' ')}>{t.sectionTitle.split('\n').map((line) => <span aria-hidden="true" key={line}>{revealWords(line)}<br /></span>)}</h2><div className="experience-aside" data-reveal><span className="gold-rule" /><p>{t.sectionBody}</p><a href="#services" className="text-link">{t.explore}<ArrowRight size={15} /></a></div></div>
       </section>
 
       <section id="services" className="services-section">
         <div className="section-wrap">
-          <div className="section-kicker"><span>02</span><span>{t.servicesLabel}</span></div>
-          <h2 className="section-heading font-serif">{t.servicesTitle}</h2>
-          <div className="service-list">{t.services.map(([title, description], index) => <article className="service-item" key={title}><span className="service-index">0{index + 1}</span><div><h3 className="font-serif">{title}</h3><p>{description}</p></div><a href={whatsappUrl(locale)} target="_blank" rel="noreferrer" className="service-arrow" aria-label={`${t.quote}: ${title}`}><ArrowRight size={19} /></a></article>)}</div>
+          <div className="section-kicker" data-reveal><span>02</span><span>{t.servicesLabel}</span></div>
+          <h2 className="section-heading font-serif" data-reveal>{revealWords(t.servicesTitle)}</h2>
+          <div className="service-list">{t.services.map(([title, description], index) => <article className="service-item" data-reveal key={title} style={{ transitionDelay: `${index * 90}ms` }}><span className="service-index">0{index + 1}</span><div><h3 className="font-serif">{title}</h3><p>{description}</p></div><a href={whatsappUrl(locale)} target="_blank" rel="noreferrer" className="service-arrow" aria-label={`${t.quote}: ${title}`}><ArrowRight size={19} /></a></article>)}</div>
         </div>
       </section>
 
       <section id="portfolio" className="portfolio-section section-wrap">
-        <div className="section-kicker"><span>03</span><span>{t.galleryLabel}</span></div>
-        <div className="portfolio-heading"><h2 className="font-serif">{t.galleryTitle}</h2><div className="gallery-filters" role="group" aria-label={t.galleryLabel}>{t.filters.map(([key, label]) => <button key={key} className={filter === key ? 'filter-button active' : 'filter-button'} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label}</button>)}</div></div>
-        {visibleItems.length ? <div className="portfolio-grid">{visibleItems.map((item) => <article className="portfolio-card" key={item.slug}><div className="portfolio-image"><Image src={item.image} alt={item.title} fill unoptimized sizes="(max-width: 700px) 100vw, 50vw" /></div><div className="portfolio-caption"><div><h3>{item.title}</h3><p>{item.description}</p></div><span>↗</span></div></article>)}</div> : <div className="portfolio-empty"><p>{t.galleryEmpty}</p><span>LF · EVENT PLANNER</span></div>}
+        <div className="section-kicker" data-reveal><span>03</span><span>{t.galleryLabel}</span></div>
+        <div className="portfolio-heading"><h2 className="font-serif" data-reveal>{revealWords(t.galleryTitle)}</h2><div className="gallery-filters" role="group" aria-label={t.galleryLabel}>{t.filters.map(([key, label]) => <button key={key} className={filter === key ? 'filter-button active' : 'filter-button'} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label}</button>)}</div></div>
+        {visibleItems.length ? <div className="portfolio-grid">{visibleItems.map((item, index) => {
+          const title = locale === 'pt' ? item.titlePt ?? item.title : locale === 'es' ? item.titleEs ?? item.title : item.title
+          const description = locale === 'pt' ? item.descriptionPt ?? item.description : locale === 'es' ? item.descriptionEs ?? item.description : item.description
+          return <article className="portfolio-card" data-reveal key={item.slug} style={{ transitionDelay: `${index * 90}ms` }}><div className="portfolio-image"><Image src={item.image} alt={title} fill unoptimized sizes="(max-width: 700px) 100vw, 50vw" /></div><div className="portfolio-caption"><div><h3>{title}</h3><p>{description}</p></div><span aria-hidden="true">↗</span></div></article>
+        })}</div> : <div className="portfolio-empty"><p>{t.galleryEmpty}</p><span>LF · EVENT PLANNER</span></div>}
       </section>
 
-      <section id="contact" className="contact-section"><div className="contact-inner"><p className="eyebrow"><span />LF EVENT PLANNER · MASSACHUSETTS</p><h2 className="font-serif text-balance">{t.ctaTitle}</h2><p className="contact-copy">{t.ctaBody}</p><a className="button-primary button-light" href={whatsappUrl(locale)} target="_blank" rel="noreferrer">{t.cta}<ArrowRight size={17} /></a><p className="contact-location">{t.location}</p></div><div className="contact-monogram" aria-hidden="true">LF</div></section>
+      <section id="contact" className="contact-section"><div className="contact-inner" data-reveal><p className="eyebrow"><span />LF EVENT PLANNER · MASSACHUSETTS</p><h2 className="font-serif text-balance">{revealWords(t.ctaTitle)}</h2><p className="contact-copy">{t.ctaBody}</p><a className="button-primary button-light" href={whatsappUrl(locale)} target="_blank" rel="noreferrer">{t.cta}<ArrowRight size={17} /></a><p className="contact-location">{t.location}</p></div><div className="contact-monogram" aria-hidden="true">LF</div></section>
       <footer className="site-footer"><a href="#top" className="footer-brand">LF <span>EVENT PLANNER</span></a><p>{t.footer}</p><div className="footer-right"><span>MASSACHUSETTS, USA</span><a href={whatsappUrl(locale)} target="_blank" rel="noreferrer">WHATSAPP ↗</a></div></footer>
-      <a className="whatsapp-float" href={whatsappUrl(locale)} target="_blank" rel="noreferrer" aria-label={t.quote}><span className="whatsapp-icon">↗</span><span>{t.quote}</span></a>
+      <a className="whatsapp-float" href={whatsappUrl(locale)} target="_blank" rel="noreferrer" aria-label="WhatsApp" title={t.quote}><MessageCircle aria-hidden="true" size={25} strokeWidth={2.2} /></a>
     </main>
   )
 }

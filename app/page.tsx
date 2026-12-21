@@ -8,7 +8,11 @@ export default async function Page() {
     .map((entry) => ({
       slug: entry.slug,
       title: entry.title,
+      titlePt: entry.data.titlePt,
+      titleEs: entry.data.titleEs,
       description: entry.data.description ?? '',
+      descriptionPt: entry.data.descriptionPt,
+      descriptionEs: entry.data.descriptionEs,
       image: entry.data.image ?? '',
       category: entry.data.category ?? 'weddings',
     }))
