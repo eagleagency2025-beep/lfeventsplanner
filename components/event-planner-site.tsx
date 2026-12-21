@@ -71,7 +71,8 @@ const copy = {
 } as const
 
 const heroVideo = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/SnapInsta.to_AQM1y2b-DLaxyziEo0stOXFRJ11XK3s88NSplK4cOP3Vhd9D8zj7hA3ej6UW5N3FPoO1WyakHTe4wsnmdvTxm6PA7FHrKmsBarJYp68-LzhCcbV24wzjXsKOMTzmJ2I5Dw6MEr.mp4'
-const whatsappUrl = (locale: Locale) => `https://wa.me/?text=${encodeURIComponent(({ en: 'Hi! I would love to get a quote for my event.', pt: 'Olá! Gostaria de pedir um orçamento para o meu evento.', es: '¡Hola! Me gustaría pedir un presupuesto para mi evento.' })[locale])}`
+const WHATSAPP_NUMBER = '19786419365'
+const whatsappUrl = (locale: Locale) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(({ en: 'Hi! I would love to get a quote for my event.', pt: 'Olá! Gostaria de pedir um orçamento para o meu evento.', es: '¡Hola! Me gustaría pedir un presupuesto para mi evento.' })[locale])}`
 
 export function EventPlannerSite({ portfolio }: { portfolio: PortfolioItem[] }) {
   const [locale, setLocale] = useState<Locale>('en')
